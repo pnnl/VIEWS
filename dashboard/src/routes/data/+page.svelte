@@ -5,10 +5,10 @@
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import Icon from "@iconify/svelte";
+  import { weatherEmissionsDownloadMapping } from '$lib/scenarios.js';
 
   const sspMapping = {'all': 'All', 'ssp3': 'Low', 'ssp5': 'High' };
   const rcpMapping = { 'all': 'All', 'rcp45': 'Moderately hotter and drier', 'rcp85': 'Severely hotter and drier' };
-  const climateMapping = { 'cooler': 'Cooler', 'hotter': 'Hotter', };
   const diagramMapping = {'Energy & Water': 'Integrated Energy & Water', 'Energy': 'Energy', 'Water': 'Water'};
   const waterUnitMapping = {'km3': 'Cubic Kilometers', 'billion_gallons': 'Billion Gallons', 'million_acre_ft': 'Million Acre-Feet'};
   const energyUnitMapping = {'EJ': 'Exajoules', 'quads': 'Quads', 'terawatt_hours': 'Terawatt-hours'};
@@ -19,8 +19,7 @@
   const rcps = ['all', 'rcp45', 'rcp85']; // backend identifiers 
   let selectedRCP = rcps[0]; // default to 'rcp45'
 
-  const climates = ['cooler', 'hotter']; // backend identifiers 
-  let selectedClimate = climates[0]; // default to 'Cooler'
+  const selectedClimate = 'hotter';
   
   const diagrams = ['Energy & Water', 'Energy', 'Water'];  // backend identifiers 
   let selectedDiagram = diagrams[0]; // default to 'Energy & Water'
@@ -50,12 +49,6 @@
       );
   });
 
-  // this is how to make a "reactive" construct in svelte, using the $: syntax
-  $: if (energywaterdata && selectedSSP && selectedRCP && selectedClimate && selectedDiagram && selectedEnergyUnits && selectedWaterUnits) {
-      initializeHybridSankey(energywaterdata, selectedSSP, selectedRCP, selectedClimate, selectedDiagram, selectedEnergyUnits, selectedWaterUnits);
-  }
-
-
   function downloadCSV(energywaterdata, selectedSSP, selectedRCP, selectedClimate, selectedDiagram, selectedEnergyUnits, selectedWaterUnits) {
       if (!energywaterdata.length) return;
       
@@ -82,8 +75,8 @@
 
       const columnsToDownload = ["rcp", 'ssp', "source", "target", "year", "unit_value", "units", "diagram"];
 
-      const columnNames = { rcp: 'future_weather', ssp: 'population_gdp_growth' };
-      const valueMaps = { rcp: rcpMapping, ssp: sspMapping };
+      const columnNames = { rcp: 'future_weather_and_ghg_emissions_constraints', ssp: 'population_gdp_growth' };
+      const valueMaps = { rcp: weatherEmissionsDownloadMapping, ssp: sspMapping };
       const selectedData = rcpFilteredSubset.map(item => {
           let filteredItem = {};
           columnsToDownload.forEach(key => {
