@@ -7,10 +7,10 @@
   
 
   const scenarioTable = [
-    { name: 'ModHotDry_LowPopGDP', emissions: 'Moderate', weather: 'Moderately', population: 'Low' },
-    { name: 'ModHotDry_HighPopGDP', emissions: 'Moderate', weather: 'Moderately', population: 'High' },
-    { name: 'SevHotDry_LowPopGDP', emissions: 'None', weather: 'Severely', population: 'Low' },
-    { name: 'SevHotDry_HighPopGDP', emissions: 'None', weather: 'Severely', population: 'High' },
+    { name: 'ModHotDry_ModConstraints_LowPopGDP', emissions: 'Moderate', weather: 'Moderately', population: 'Low' },
+    { name: 'ModHotDry_ModConstraints_HighPopGDP', emissions: 'Moderate', weather: 'Moderately', population: 'High' },
+    { name: 'SevHotDry_NoConstraints_LowPopGDP', emissions: 'None', weather: 'Severely', population: 'Low' },
+    { name: 'SevHotDry_NoConstraints_HighPopGDP', emissions: 'None', weather: 'Severely', population: 'High' },
   ];
 
   const experimentDiagram = {
@@ -145,7 +145,7 @@
             <th class="border border-gray-300 px-4 py-2 font-semibold">GCAM-USA Scenario names</th>
             <th class="border border-gray-300 px-4 py-2 font-semibold">Emissions constraints</th>
             <th class="border border-gray-300 px-4 py-2 font-semibold">Degree of hotter and drier weather*</th>
-            <th class="border border-gray-300 px-4 py-2 font-semibold">Population and economic growth</th>
+            <th class="border border-gray-300 px-4 py-2 font-semibold">Population and economic growth**</th>
           </tr>
         </thead>
         <tbody>
@@ -161,9 +161,13 @@
       </table>
     </div>
 
+
     <p class="mb-4 text-slate-800 text-sm font-light">*This dashboard shows IM3 GCAM-USA results driven by 21<sup>st</sup> century projections of future hourly meteorology derived from monthly thermodynamic signals from CMIP6 projections. In addition to distinguishing between moderately versus severely hotter and drier futures (largely driven by emissions scenario assumptions), the projections account for structural model uncertainties that cause the projections to be relatively cooler or hotter for a given emissions trajectory. This produces a total of four 21<sup>st</sup> century projections. In this dashboard, however, for tractability purposes, we present GCAM-USA results only from the relatively cooler projection models.</p>
 
     <p class="mb-7 text-slate-800 text-sm font-light">For additional information on the meteorological projections, please refer to: Jones, A.D., Rastogi, D., Vahmani, P., Stansfield, A., Reed, K.A., Thurber, T., Ullrich, P.A., & Rice, J.S. Continental United States climate projections based on thermodynamic modification of historical weather. <i>Sci Data</i> 10, 664 (2023). <a class='text-[#2B7F9E]' href="https://doi.org/10.1038/s41597-023-02485-5" target="_blank">https://doi.org/10.1038/s41597-023-02485-5</a></p>
+    <p class="mb-4 text-slate-800 text-sm font-light">**The Low and High population and economic growth scenarios follow the Shared Socioeconomic Pathways (SSP) 3 and 5, respectively. Low and High refer to US assumptions in these SSPs. For more information on the SSPs, please refer to the following references:</p>
+    <p class="mb-4 text-slate-800 text-sm font-light">(1) O’Neill, B. C., Tebaldi, C., van Vuuren, D. P., Eyring, V., Friedlingstein, P., Hurtt, G., Knutti, R., Kriegler, E., Lamarque, J. F., Lowe, J., Meehl, G. A., Moss, R., Riahi, K., &amp; Sanderson, B. M. (2016). The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6. <i>Geosci. Model Dev.</i>, 9(9), 3461-3482. <a class="text-[#2B7F9E]" href="https://doi.org/10.5194/gmd-9-3461-2016" target="_blank">https://doi.org/10.5194/gmd-9-3461-2016</a> </p>
+    <p class="mb-4 text-slate-800 text-sm font-light">(2) Zoraghein, H., &amp; O’Neill, B. C. (2020). U.S. State-level Projections of the Spatial Distribution of Population Consistent with Shared Socioeconomic Pathways. <i>Sustainability</i>, 12(8), 3374. <a class="text-[#2B7F9E]" href="https://www.mdpi.com/2071-1050/12/8/3374" target="_blank">https://www.mdpi.com/2071-1050/12/8/3374</a></p>
 
     <h2 class="mb-7 text-slate-800 text-2xl font-semibold">
       {experimentDiagram.title}

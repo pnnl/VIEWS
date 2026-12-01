@@ -8,11 +8,13 @@
     import { slide } from 'svelte/transition';
     import { computeEnergyLayout, computeWaterLayout } from './energyLayout.js';
     import { buildNodeTable } from './tableLayout.js';
+    import { weatherEmissionsDownloadMapping } from './scenarios.js';
 
     const sspMapping = { 'ssp3': 'Low', 'ssp5': 'High' };
     const rcpMapping = { 'rcp45': 'Moderately hotter and drier', 'rcp85': 'Severely hotter and drier' };
+    const rcpEmissionsMapping = { 'rcp45': 'moderate emissions constraints', 'rcp85': 'no emissions constraints' };
     const sspShortName = { 'ssp3': 'LowPopGDP', 'ssp5': 'HighPopGDP' };
-    const rcpShortName = { 'rcp45': 'ModHotDry', 'rcp85': 'SevHotDry' };
+    const rcpShortName = { 'rcp45': 'ModHotDry_ModConstraints', 'rcp85': 'SevHotDry_NoConstraints' };
     const climateMapping = { 'cooler': 'Cooler', 'hotter': 'Hotter', };
     const diagramMapping = {'Energy & Water': 'Integrated Energy & Water', 'Energy': 'Energy', 'Water': 'Water'};
     const waterUnitMapping = {'km3': 'Cubic Kilometers', 'billion_gallons': 'Billion Gallons', 'million_acre_ft': 'Million Acre-Feet'};
@@ -1161,8 +1163,8 @@
             .map(r => ({ ...r, value: Number(r.value) * factor[r.diagram], units: unitsOf[r.diagram] }));
         const columnsToDownload = ["rcp", "ssp", "region", "year", "source", "target", "level", "units", "diagram", "value"];
 
-        const columnNames = { rcp: 'future_weather', ssp: 'population_gdp_growth' };
-        const valueMaps = { rcp: rcpMapping, ssp: sspMapping };
+        const columnNames = { rcp: 'future_weather_and_ghg_emissions_constraints', ssp: 'population_gdp_growth' };
+        const valueMaps = { rcp: weatherEmissionsDownloadMapping, ssp: sspMapping };
         const selectedData = filteredData.map(item => {
             let filteredItem = {};
             columnsToDownload.forEach(key => {
@@ -1188,7 +1190,7 @@
 <div class="flex flex-row w-screen">
 
     <div id='scenarioSelectionBar'
-    class="sticky top-0 flex h-full w-full max-w-[24rem] p-5 flex-col rounded-xl bg-white bg-clip-border text-gray-700 border-2 drop-shadow-xl overflow-y-auto max-h-screen">
+    class="sticky top-0 flex h-full w-full max-w-[24rem] p-5 pb-8 flex-col rounded-xl bg-white bg-clip-border text-gray-700 border-2 drop-shadow-xl overflow-y-auto max-h-screen">
     <div class="p-2 mb-2">
         <div class="flex items-center">
             <h5 class="block font-sans text-xl antialiased font-semibold leading-snug tracking-normal text-blue-gray-900">
@@ -1247,7 +1249,7 @@
                 <Icon icon="material-symbols:partly-cloudy-day-outline" style="font-size: 30px" />
             </div>
             <div class="group flex relative">
-                <span>Future Weather</span> 
+                <span>Future Weather and GHG Emissions Constraints</span> 
             </div>
         </div>
         <div class="flex leading-normal pl-16 font-light bg-[#FFFFFF] items-center gap-8 text-[#000000]">
@@ -1256,7 +1258,7 @@
                 {#each rcps as r}
                 <div>
                     <input type="radio" id={r} name="rcps" value={r} bind:group={selectedRCP}/>
-                    <label for={r}>{rcpMapping[r]}</label>
+                    <label for={r}>{rcpMapping[r]}; {rcpEmissionsMapping[r]}</label>
                 </div>
                 {/each}
                 </div>

@@ -5,6 +5,7 @@
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import Icon from "@iconify/svelte";
+  import { weatherEmissionsDownloadMapping } from '$lib/scenarios.js';
 
   const sspMapping = {'all': 'All', 'ssp3': 'Low', 'ssp5': 'High' };
   const rcpMapping = { 'all': 'All', 'rcp45': 'Moderately hotter and drier', 'rcp85': 'Severely hotter and drier' };
@@ -82,8 +83,8 @@
 
       const columnsToDownload = ["rcp", 'ssp', "source", "target", "year", "unit_value", "units", "diagram"];
 
-      const columnNames = { rcp: 'future_weather', ssp: 'population_gdp_growth' };
-      const valueMaps = { rcp: rcpMapping, ssp: sspMapping };
+      const columnNames = { rcp: 'future_weather_and_ghg_emissions_constraints', ssp: 'population_gdp_growth' };
+      const valueMaps = { rcp: weatherEmissionsDownloadMapping, ssp: sspMapping };
       const selectedData = rcpFilteredSubset.map(item => {
           let filteredItem = {};
           columnsToDownload.forEach(key => {
