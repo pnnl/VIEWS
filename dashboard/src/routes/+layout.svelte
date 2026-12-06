@@ -33,7 +33,10 @@
 <div class="flex flex-row w-screen font-sans h-[120px] pl-8  bg-gradient-to-r from-[#2B7F9E] to-[#5e1f04] items-center gap-8 text-white text-3xl">
 
 	<div class="flex flex-col gap-1">
-		<span class="text-base italic">VIEWS: Visualizations for Interdependent Energy-Water Security</span>
+		<div class="flex items-center gap-3">
+			<span class="text-base italic">VIEWS: Visualizations for Interdependent Energy-Water Security</span>
+			<span class="rounded-full border border-white/40 bg-white/15 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-white">Beta Version</span>
+		</div>
 		<a href="{base}/">Integrated Energy-Water Flows for the United States over the 21st Century</a>
 	</div>
 	<img src="{base}/PNNLVerticalLogo.png" alt="PNNL logo" class='h-[100px] ml-auto pr-7'/>

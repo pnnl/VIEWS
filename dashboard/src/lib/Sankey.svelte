@@ -911,7 +911,9 @@
             }
             logTiming(`build frames [${cacheKey}]`, tRender);
         }
-        const { frames, labels } = cached;
+        // Plotly mutates node coordinates when they are dragged; preserve cached defaults.
+        const frames = structuredClone(cached.frames);
+        const { labels } = cached;
         if (!frames || frames.length === 0) return;
 
         let activeIndex = 0;
@@ -1480,7 +1482,14 @@
             </div>
         {/if}
         <div id="hybridSankeyDiagram"
-     class="w-full min-h-[800px] m-0 p-0"
-     class:invisible={isLoadingData || layoutErrorMessage}></div>    </div>
+             class="w-full min-h-[770px] m-0 p-0"
+             class:invisible={isLoadingData || layoutErrorMessage}></div>
+        {#if !isLoadingData && !layoutErrorMessage}
+            <p class="mt-1 mb-4 flex items-center justify-center gap-1.5 text-xs italic text-gray-500">
+                <Icon icon="tabler:arrows-move" class="text-sm shrink-0" />
+                <span>Tip: Click and drag any node to reposition it. Use <strong>Reset Layout</strong> in the sidebar to restore default positions.</span>
+            </p>
+        {/if}
+    </div>
 
 </div>
