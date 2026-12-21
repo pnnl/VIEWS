@@ -28,7 +28,7 @@
 		"flowbite": "^2.5.2",
 		"flowbite-svelte": "^0.47.4",
 		"hyparquet": "^1.31.3",
-		"papaparse": "^5.4.1",
+		"papaparse": "^5.7.1",
 		"plotly.js-dist-min": "^2.35.2"
 	}
 }
