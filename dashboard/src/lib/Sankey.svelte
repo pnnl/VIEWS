@@ -611,11 +611,30 @@
 
         const pos = new Map(labelsArray.map((l, i) => [l, { x: nodeX[i], y: finalNodeY[i], c: energyWaterNodeColors[i] }]));
 
+        // Node indices must be identical in every frame. Plotly's sankey renderer joins node
+        // elements by index ("node_" + pointNumber) and animates each element's transform over a
+        // hardcoded 500 ms, so if index i meant a different label in the previous year the node
+        // slides across the canvas. Every frame therefore carries the full canonical label list;
+        // Plotly skips nodes that have no links that year without renumbering the rest.
+        const idx = new Map(labelsArray.map((l, i) => [l, i]));
+        const baseNodeColors = selectedColorPalette === 'energy-water'
+            ? labelsArray.map(l => pos.get(l).c)
+            : labelsArray.map(l => nodeColor(l));
+        // Plotly ignores node coordinates that are exactly 0.
+        const nonZero = v => (v === 0 ? 1e-6 : v);
+
         years.forEach(year => {
             const yearData = rowsByYear.get(year) ?? [];
             const used = new Set(yearData.flatMap(row => [row.source, row.target]));
-            const frameLabels = labelsArray.filter(l => used.has(l));
-            const idx = new Map(frameLabels.map((l, i) => [l, i]));
+            // Plotly applies node.x / node.y positionally to the *compacted* node list (only the
+            // nodes with links this year, in label order), not by pointNumber, so coordinates are
+            // emitted for present nodes only while label/color/customdata stay full length.
+            const presentLabels = labelsArray.filter(l => used.has(l));
+            const nodeXs = presentLabels.map(l => nonZero(pos.get(l).x));
+            const nodeYs = presentLabels.map(l => nonZero(pos.get(l).y));
+            if (import.meta.env.DEV && presentLabels.length !== used.size) {
+                console.warn(`Sankey ${year}: ${used.size - presentLabels.length} linked node(s) missing from the canonical label list`);
+            }
 
             const sources = [];
             const targets = [];
@@ -628,9 +647,7 @@
                 if (!f) nodeFlows.set(label, (f = { in: new Map(), out: new Map() }));
                 return f;
             };
-            const nodeColors = selectedColorPalette === 'energy-water'
-                ? frameLabels.map(l => pos.get(l).c)
-                : frameLabels.map(l => nodeColor(l));
+            const nodeColors = baseNodeColors.slice();
 
             yearData.forEach(row => {
                 const sIdx = idx.get(row.source);
@@ -658,7 +675,7 @@
                 const sFlow = getNodeFlow(row.source);
                 sFlow.out.set(units, (sFlow.out.get(units) ?? 0) + v);
             });
-            const nodeHover = buildNodeHover(frameLabels, nodeFlows);
+            const nodeHover = buildNodeHover(labelsArray, nodeFlows);
 
             frames.push({
                 name: year,
@@ -671,12 +688,12 @@
                         pad: NODE_PAD_PX,
                         thickness: 20,
                         line: { color: "black", width: 0.5 },
-                        label: frameLabels,
+                        label: labelsArray,
                         customdata: nodeHover,
                         hovertemplate: "<b>%{label}</b><br>%{customdata}<extra></extra>",
                         color: nodeColors,
-                        x: frameLabels.map(l => pos.get(l).x),
-                        y: frameLabels.map(l => pos.get(l).y)
+                        x: nodeXs,
+                        y: nodeYs
                     },
                     link: {
                         source: sources,
