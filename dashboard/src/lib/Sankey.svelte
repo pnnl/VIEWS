@@ -207,6 +207,7 @@
     let selectedStates = ['CA'];
     let selectedDetailLevel = '1'; // maps to 1, 2, 3 (always includes level 0)
     let renderCounter = 0;
+    let lastRenderKey = null;  // render key of the diagram currently on screen
     let currentSelectedYear = null;
     let layoutErrorMessage = '';
 
@@ -1041,6 +1042,17 @@
         const targetElement = document.getElementById("hybridSankeyDiagram");
         if (!targetElement) return;
         lastFigure = { frames, layout, title: layout.title, regionName };
+
+        // Only the year slider and play button should animate. Any other change (scenario,
+        // states, units, level, palette, diagram) yields a different node list and layout
+        // Plotly.purge drops the event listeners, so the flags below let them be 
+        // re-attached after this render.
+        if (lastRenderKey !== cacheKey && targetElement._fullLayout) {
+            Plotly.purge(targetElement);
+            targetElement._hasSliderChangeListener = false;
+            targetElement._hasPlayToggleListener = false;
+        }
+        lastRenderKey = cacheKey;
 
         // One call with frames included: replaces old frames (no accumulation) and avoids a
         // second pass through Plotly.addFrames.
