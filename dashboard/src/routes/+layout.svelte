@@ -39,7 +39,10 @@
 		</div>
 		<a href="{base}/">Integrated Energy-Water Flows for the United States over the 21st Century</a>
 	</div>
-	<img src="{base}/PNNLVerticalLogo.png" alt="PNNL logo" class='h-[100px] ml-auto pr-7'/>
+	<a href="https://github.com/pnnl/VIEWS" target="_blank" rel="noopener noreferrer" aria-label="View the VIEWS repository on GitHub" title="View on GitHub" class="ml-auto text-white/90 hover:text-white hover:scale-110 transition-transform">
+		<Icon icon="mdi:github" class="h-9 w-9" />
+	</a>
+	<img src="{base}/PNNLVerticalLogo.png" alt="PNNL logo" class='h-[100px] pr-7'/>
 
 </div>
 
