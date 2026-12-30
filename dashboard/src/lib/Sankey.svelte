@@ -153,6 +153,15 @@
     // initial frame coordinates and for positions Plotly writes back after a drag.
     const nonZero = v => (v <= 0 ? 1e-6 : v);
 
+    // Plotly's sankey renderer fades every link from opacity 0 to 1 over a hardcoded 500 ms on
+    // any render that is not the graph div's first (it checks for a <g class="first-render">
+    // marker in the info layer). Year changes are plain Plotly.redraw calls (the sankey trace is
+    // not animatable), so the whole diagram blinks. Removing the marker right before such a
+    // redraw makes Plotly draw links at full opacity.
+    function suppressLinkFade(gd) {
+        gd?.querySelector('g.infolayer > g.first-render')?.remove();
+    }
+
     async function fetchParquet(fileName) {
         const response = await fetch(`${base}/${fileName}`);
 
@@ -973,6 +982,9 @@
             margin: { t: 100, b: MARGIN_B, l: 20, r: 20 },
             title: `${diagramMapping[selectedDiagram]} Sankey Diagram for ${regionName}`,
             font: { size: 14 },
+            // The sankey trace is not animatable in Plotly, so `transition` is ignored and only
+            // `redraw: true` has an effect: each step is a full Plotly.redraw, with the node
+            // movement coming from the renderer's own hardcoded 500 ms d3 transition.
             sliders: [{
                 steps: frames.map(frame => ({
                     method: "animate",
@@ -1066,7 +1078,7 @@
         // second pass through Plotly.addFrames.
         const tPlotly = performance.now();
         Plotly.react(targetElement, {
-            data: initialFrame.data,
+            data: structuredClone(initialFrame.data),
             layout,
             frames,
             config: { responsive: true }
@@ -1085,8 +1097,10 @@
                             }
                         });
                         // Track the year while playing, so option changes, shared links and
-                        // image exports use the year on screen.
+                        // image exports use the year on screen. Fires synchronously before 
+                        // Plotly's (async) redraw of the frame.
                         targetElement.on('plotly_animatingframe', e => {
+                            suppressLinkFade(targetElement);
                             if (e && e.name != null) currentSelectedYear = e.name;
                         });
                     }
@@ -1105,6 +1119,7 @@
                             const ys = update?.['node.y']?.[0];
                             if (!Array.isArray(xs) || !Array.isArray(ys)) return;
                             if (!xs.some(v => v <= 0) && !ys.some(v => v <= 0)) return;
+                            suppressLinkFade(targetElement);
                             Plotly.restyle(targetElement, {
                                 'node.x': [xs.map(nonZero)],
                                 'node.y': [ys.map(nonZero)]
@@ -1115,8 +1130,11 @@
                     if (targetElement.on && !targetElement._hasPlayToggleListener) {
                         targetElement._hasPlayToggleListener = true;
 
-                        // Animation finished (last year played, or slider jump): reset toggle to "paused"
+                        // Animation finished (last year played, or slider jump): reset toggle to "paused".
+                        // A changed label width can move the auto margin and force a full re-plot,
+                        // so suppress the link fade for that case too.
                         targetElement.on('plotly_animated', () => {
+                            suppressLinkFade(targetElement);
                             Plotly.relayout(targetElement, {
                                 'updatemenus[0].active': -1,
                                 'updatemenus[0].buttons[0].label': '▶ Play'   // optional
@@ -1126,6 +1144,7 @@
                         // Optional: switch the label when the button is clicked
                         targetElement.on('plotly_buttonclicked', () => {
                             const playing = targetElement.layout.updatemenus[0].active === 0;
+                            suppressLinkFade(targetElement);
                             Plotly.relayout(targetElement, {
                                 'updatemenus[0].buttons[0].label': playing ? '❚❚ Pause' : '▶ Play'
                             });
