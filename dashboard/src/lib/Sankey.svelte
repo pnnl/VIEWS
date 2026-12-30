@@ -244,6 +244,10 @@
     const allStates = stateGrid.flat().filter(Boolean);
     const diagramParam = { 'Energy & Water': 'energy-water', 'Energy': 'energy', 'Water': 'water' };
     const diagramFromParam = Object.fromEntries(Object.entries(diagramParam).map(([k, v]) => [v, k]));
+    const weatherGHGParam = { 'rcp45': 'modhot', 'rcp85': 'sevhot' };
+    const weatherGHGFromParam = Object.fromEntries(Object.entries(weatherGHGParam).map(([k, v]) => [v, k]));
+    const popGDPParam = { 'ssp3': 'low', 'ssp5': 'hi' };
+    const popGDPFromParam = Object.fromEntries(Object.entries(popGDPParam).map(([k, v]) => [v, k]));
 
     function pick(value, allowed) {
         return allowed.includes(value) ? value : null;
@@ -252,8 +256,8 @@
     function readUrlState() {
         const q = new URLSearchParams(window.location.search);
         selectedDiagram = diagramFromParam[q.get('diagram')] ?? selectedDiagram;
-        selectedSSP = pick(q.get('ssp'), ssps) ?? selectedSSP;
-        selectedRCP = pick(q.get('rcp'), rcps) ?? selectedRCP;
+        selectedSSP = popGDPFromParam[q.get('popgdp')] ?? selectedSSP;
+        selectedRCP = weatherGHGFromParam[q.get('weatherghg')] ?? selectedRCP;
         selectedDetailLevel = pick(q.get('detail'), detailLevels.map(d => d.value)) ?? selectedDetailLevel;
         selectedColorPalette = pick(q.get('palette'), colorPalettes.map(p => p.value)) ?? selectedColorPalette;
         selectedEnergyUnits = pick(q.get('energy_units'), energy_units) ?? selectedEnergyUnits;
@@ -267,7 +271,8 @@
     function buildShareUrl(diagram, ssp, rcp, states, detail, palette, energyUnits, waterUnits, year) {
         const url = new URL(window.location.href);
         const q = new URLSearchParams({
-            diagram: diagramParam[diagram], ssp, rcp,
+            diagram: diagramParam[diagram],
+            weatherghg: weatherGHGParam[rcp], popgdp: popGDPParam[ssp],
             states: states.join(','), detail, palette,
             energy_units: energyUnits, water_units: waterUnits
         });
