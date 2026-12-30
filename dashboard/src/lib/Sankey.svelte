@@ -148,6 +148,11 @@
     const RENDER_DEBOUNCE_MS = 80;
     const FRAME_CACHE_MAX = 24;
 
+    // Plotly skips a node's x AND y when either is exactly 0 (`if (node.x[i] && node.y[i])`
+    // in its sankey renderer) and lets d3-sankey place that node instead. Used both for our
+    // initial frame coordinates and for positions Plotly writes back after a drag.
+    const nonZero = v => (v <= 0 ? 1e-6 : v);
+
     async function fetchParquet(fileName) {
         const response = await fetch(`${base}/${fileName}`);
 
@@ -626,9 +631,6 @@
         const baseNodeColors = selectedColorPalette === 'energy-water'
             ? labelsArray.map(l => pos.get(l).c)
             : labelsArray.map(l => nodeColor(l));
-        // Plotly ignores node coordinates that are exactly 0.
-        const nonZero = v => (v === 0 ? 1e-6 : v);
-
         years.forEach(year => {
             const yearData = rowsByYear.get(year) ?? [];
             const used = new Set(yearData.flatMap(row => [row.source, row.target]));
@@ -1056,6 +1058,7 @@
             Plotly.purge(targetElement);
             targetElement._hasSliderChangeListener = false;
             targetElement._hasPlayToggleListener = false;
+            targetElement._hasDragFixListener = false;
         }
         lastRenderKey = cacheKey;
 
@@ -1085,6 +1088,27 @@
                         // image exports use the year on screen.
                         targetElement.on('plotly_animatingframe', e => {
                             if (e && e.name != null) currentSelectedYear = e.name;
+                        });
+                    }
+
+                    if (targetElement.on && !targetElement._hasDragFixListener) {
+                        targetElement._hasDragFixListener = true;
+
+                        // After a drag, Plotly writes every node's center back to node.x / node.y
+                        // and redraws. In alignment=perpendicular it clamps the dragged center with
+                        // Math.max(0, ...), so a node dropped above the top edge is persisted with
+                        // y === 0. Plotly then treats 0 as "no position" for that node and d3-sankey 
+                        // places it. Re-issue the restyle with zeros replaced.
+                        targetElement.on('plotly_restyle', e => {
+                            const [update, traces] = Array.isArray(e) ? e : [];
+                            const xs = update?.['node.x']?.[0];
+                            const ys = update?.['node.y']?.[0];
+                            if (!Array.isArray(xs) || !Array.isArray(ys)) return;
+                            if (!xs.some(v => v <= 0) && !ys.some(v => v <= 0)) return;
+                            Plotly.restyle(targetElement, {
+                                'node.x': [xs.map(nonZero)],
+                                'node.y': [ys.map(nonZero)]
+                            }, traces).catch(err => console.error('Drag position fix failed:', err));
                         });
                     }
 
